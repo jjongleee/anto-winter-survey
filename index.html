@@ -1334,7 +1334,7 @@
      ※ 이 HTML 파일만으로는 응답이 자동 저장되지 않습니다. endpoint를 연결해야 자동 수집됩니다.
      ========================================================================== */
   const CONFIG = {
-    endpoint: "", // Formspree, Google Apps Script 웹앱 URL 등을 넣으면 자동 전송됩니다.
+    endpoint: "https://script.google.com/macros/s/AKfycbwXW3t_DxcYZ87lDJjGeuhHDb4Rzkvxu9Dkf9Gd82qnimLaF6ionCa2R4XEQJhxouf5/exec", // Formspree, Google Apps Script 웹앱 URL 등을 넣으면 자동 전송됩니다.
     academyPhone: "" // 학원 문자 수신 번호(예: "010-1234-5678")를 넣으면 문자 보내기 버튼이 연결됩니다.
   };
 
@@ -1954,7 +1954,9 @@
 
     fetch(CONFIG.endpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      // Google Apps Script 웹 앱은 application/json 요청 시 CORS preflight(OPTIONS)를 거부하므로
+      // preflight가 없는 text/plain으로 JSON 문자열을 보낸다.
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload)
     }).then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
