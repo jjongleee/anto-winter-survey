@@ -1101,9 +1101,9 @@
                 수업 요일
               </p>
             </div>
-            <p class="day-panel-help" id="firstDayHelp">기본은 <strong>매일반(월~금)</strong>이에요. 주 3회나 주 2회인 경우 해당 개수만큼 요일을 선택해 주세요.</p>
+            <p class="day-panel-help" id="firstDayHelp">매일반, 주 3회, 주 2회 중 <strong>해당 요일에 맞게 선택해 주세요.</strong></p>
             <div class="day-seg" id="firstDayType" role="radiogroup" aria-labelledby="firstDayTitle" aria-describedby="firstDayHelp first-days-err">
-              <button type="button" class="day-seg-btn" role="radio" aria-checked="true" data-daytype="daily" id="firstDayTypeDaily">
+              <button type="button" class="day-seg-btn" role="radio" aria-checked="false" data-daytype="daily" id="firstDayTypeDaily" tabindex="0">
                 <span class="seg-title">매일반</span>
                 <span class="seg-sub">월~금</span>
               </button>
@@ -1152,7 +1152,7 @@
                 수업 요일
               </p>
             </div>
-            <p class="day-panel-help" id="secondDayHelp">기본은 <strong>매일반(월~금)</strong>이에요. 주 3회나 주 2회인 경우 해당 개수만큼 요일을 선택해 주세요.</p>
+            <p class="day-panel-help" id="secondDayHelp">매일반, 주 3회, 주 2회 중 <strong>해당 요일에 맞게 선택해 주세요.</strong></p>
             <div class="day-copy-row">
               <button type="button" class="day-copy-btn" id="secondCopyFromFirst" data-copy-target="second" data-copy-source="first" aria-label="2지망 수업 요일을 1지망과 같게 맞추기">
                 <svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></svg>
@@ -1161,7 +1161,7 @@
             </div>
             <p class="inline-note day-copy-note" id="secondCopyNote" role="status" hidden></p>
             <div class="day-seg" id="secondDayType" role="radiogroup" aria-labelledby="secondDayTitle" aria-describedby="secondDayHelp second-days-err">
-              <button type="button" class="day-seg-btn" role="radio" aria-checked="true" data-daytype="daily" id="secondDayTypeDaily">
+              <button type="button" class="day-seg-btn" role="radio" aria-checked="false" data-daytype="daily" id="secondDayTypeDaily" tabindex="0">
                 <span class="seg-title">매일반</span>
                 <span class="seg-sub">월~금</span>
               </button>
@@ -1211,7 +1211,7 @@
                 수업 요일
               </p>
             </div>
-            <p class="day-panel-help" id="thirdDayHelp">기본은 <strong>매일반(월~금)</strong>이에요. 주 3회나 주 2회인 경우 해당 개수만큼 요일을 선택해 주세요.</p>
+            <p class="day-panel-help" id="thirdDayHelp">매일반, 주 3회, 주 2회 중 <strong>해당 요일에 맞게 선택해 주세요.</strong></p>
             <div class="day-copy-row" role="group" aria-label="다른 지망의 수업 요일 복사">
               <button type="button" class="day-copy-btn" id="thirdCopyFromFirst" data-copy-target="third" data-copy-source="first" aria-label="3지망 수업 요일을 1지망과 같게 맞추기">
                 <svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></svg>
@@ -1224,7 +1224,7 @@
             </div>
             <p class="inline-note day-copy-note" id="thirdCopyNote" role="status" hidden></p>
             <div class="day-seg" id="thirdDayType" role="radiogroup" aria-labelledby="thirdDayTitle" aria-describedby="thirdDayHelp third-days-err">
-              <button type="button" class="day-seg-btn" role="radio" aria-checked="true" data-daytype="daily" id="thirdDayTypeDaily">
+              <button type="button" class="day-seg-btn" role="radio" aria-checked="false" data-daytype="daily" id="thirdDayTypeDaily" tabindex="0">
                 <span class="seg-title">매일반</span>
                 <span class="seg-sub">월~금</span>
               </button>
@@ -1365,7 +1365,7 @@
   const GROUP_IDS = { first: 'firstGroup', second: 'secondGroup', third: 'thirdGroup' };
 
   function freshChoice() {
-    return { time: null, dayType: 'daily', days: [] };
+    return { time: null, dayType: '', days: [] };
   }
 
   const state = {
@@ -1639,7 +1639,7 @@
 
   /* ---------- 지망별 요일 선택 ---------- */
   function resetDayChoice(key) {
-    state[key].dayType = 'daily';
+    state[key].dayType = '';
     state[key].days = [];
     hideNoteEl(dayEls[key].note);
     hideNoteEl(dayEls[key].copyNote);
@@ -1651,6 +1651,7 @@
   }
 
   function sameDayChoice(a, b) {
+    if (!a.dayType || !b.dayType) return false;
     if (a.dayType !== b.dayType) return false;
     if (a.dayType === 'daily') return true;
     if (a.days.length !== b.days.length) return false;
@@ -1660,7 +1661,8 @@
   function dayModeLabel(c) {
     if (c.dayType === 'three') return '주 3회: ' + c.days.join(', ');
     if (c.dayType === 'two') return '주 2회: ' + c.days.join(', ');
-    return '매일반';
+    if (c.dayType === 'daily') return '매일반';
+    return '미선택';
   }
 
   function renderDays(key) {
@@ -1678,13 +1680,17 @@
       }
     }
 
-    $$('.day-seg-btn', d.typeGroup).forEach(function (btn) {
+    const segBtns = $$('.day-seg-btn', d.typeGroup);
+    let hasChecked = false;
+    segBtns.forEach(function (btn) {
       const on = btn.dataset.daytype === c.dayType;
       btn.setAttribute('aria-checked', on ? 'true' : 'false');
       btn.tabIndex = on ? 0 : -1;
+      if (on) hasChecked = true;
     });
+    if (!hasChecked && segBtns.length) segBtns[0].tabIndex = 0;
 
-    d.daysBox.hidden = c.dayType === 'daily';
+    d.daysBox.hidden = c.dayType !== 'three' && c.dayType !== 'two';
 
     const needDays = c.dayType === 'two' ? 2 : 3;
     if (d.label) d.label.textContent = '수업 요일을 ' + needDays + '개 선택해 주세요';
@@ -1751,6 +1757,11 @@
 
     const sourceName = sourceKey === 'first' ? '1지망' : '2지망';
 
+    if (!s.dayType) {
+      showNoteEl(dayEls[targetKey].copyNote, '원본 지망의 수업 요일을 먼저 선택해 주세요.');
+      return;
+    }
+
     if (sameDayChoice(c, s)) {
       showNoteEl(dayEls[targetKey].copyNote, '이미 ' + sourceName + '과 같은 요일이에요.');
       return;
@@ -1781,7 +1792,12 @@
 
     TIME_KEYS.forEach(function (key) {
       const c = state[key];
-      if (!c.time || c.dayType === 'daily') return;
+      if (!c.time) return;
+      if (c.dayType === 'daily') return;
+      if (!c.dayType) {
+        errors[key + 'Days'] = CHOICE_NAMES[key] + ' 수업 유형(매일반 / 주 3회 / 주 2회)을 선택해 주세요.';
+        return;
+      }
       if (c.dayType === 'two') {
         if (c.days.length !== 2) {
           errors[key + 'Days'] = CHOICE_NAMES[key] + ' 주 2회는 요일 2개를 선택해 주세요. (현재 ' + c.days.length + '개 선택됨)';
@@ -1807,11 +1823,14 @@
     } else if (/Days$/.test(field)) {
       const key = field.replace(/Days$/, '');
       const d = dayEls[key];
-      if (state[key].dayType !== 'daily') {
+      const dayType = state[key].dayType;
+      if (dayType === 'three' || dayType === 'two') {
         const chips = $$('.chip', d.chips);
         target = chips.filter(function (c) { return c.getAttribute('aria-pressed') !== 'true'; })[0] || chips[0];
-      } else {
+      } else if (dayType === 'daily') {
         target = $('.day-seg-btn[aria-checked="true"]', d.typeGroup);
+      } else {
+        target = $('.day-seg-btn[tabindex="0"]', d.typeGroup) || $('.day-seg-btn', d.typeGroup);
       }
     }
     if (!target) return;
@@ -1828,7 +1847,8 @@
     if (!c.time) return '선택 안 함';
     if (c.dayType === 'three') return c.time + ' (주 3회: ' + c.days.join(', ') + ')';
     if (c.dayType === 'two') return c.time + ' (주 2회: ' + c.days.join(', ') + ')';
-    return c.time + ' (매일반)';
+    if (c.dayType === 'daily') return c.time + ' (매일반)';
+    return c.time + ' (수업 유형 미선택)';
   }
 
   function buildResponseText() {
@@ -1876,13 +1896,16 @@
     const c = state[key];
     const active = !!c.time;
     const isDaily = c.dayType === 'daily';
-    const dayType = isDaily ? '매일반' : (c.dayType === 'two' ? '주 2회' : '주 3회');
-    const dayLabel = isDaily ? '매일반 (월~금)' : dayType + ' (' + c.days.join(', ') + ')';
+    const isWeekly = c.dayType === 'three' || c.dayType === 'two';
+    const dayType = isDaily ? '매일반' : (c.dayType === 'two' ? '주 2회' : (c.dayType === 'three' ? '주 3회' : ''));
+    const dayLabel = !active ? '선택 안 함'
+      : (isDaily ? '매일반 (월~금)'
+      : (isWeekly ? dayType + ' (' + c.days.join(', ') + ')' : '수업 유형 미선택'));
     return {
       time: active ? c.time : '',
-      dayType: active ? dayType : '',
-      days: active ? (isDaily ? DAYS.slice() : c.days.slice()) : [],
-      dayLabel: active ? dayLabel : '선택 안 함'
+      dayType: active && (isDaily || isWeekly) ? dayType : '',
+      days: active ? (isDaily ? DAYS.slice() : (isWeekly ? c.days.slice() : [])) : [],
+      dayLabel: dayLabel
     };
   }
 
